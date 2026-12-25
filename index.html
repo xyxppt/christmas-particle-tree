@@ -165,6 +165,7 @@ function animate(){
  renderer.render(scene,camera);
 }
 
+animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(innerWidth,innerHeight)});
 </script>
 </body>
