@@ -15,9 +15,10 @@ canvas{display:block;width:100%;height:100%}
 .vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 30%,rgba(2,5,18,.22) 75%,rgba(2,5,18,.72) 130%)}
 header{position:fixed;top:max(18px,env(safe-area-inset-top));left:0;right:0;text-align:center;pointer-events:none;text-shadow:0 0 18px #8bcfff88}
 .kicker{font-size:10px;letter-spacing:.38em;color:#b9d5ffb8}
-h1{font-family:Georgia,serif;font-weight:500;letter-spacing:.14em;font-size:clamp(20px,5vw,30px);margin:7px 0 0;color:#fff2d8}
+h1{font-family:Georgia,serif;font-weight:500;letter-spacing:.14em;font-size:clamp(20px,5vw,30px);margin:7px 0 0;color:#fff2d8;animation:titleGlow 3.2s ease-in-out infinite alternate}
+@keyframes titleGlow{from{text-shadow:0 0 12px #ffd98a55,0 0 28px #70ff9b22}to{text-shadow:0 0 22px #ffe3aacc,0 0 55px #70ff9b77}}
 .sub{font-size:11px;letter-spacing:.18em;color:#b6c8e0;margin-top:7px}
-.panel{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100% - 30px));display:flex;flex-direction:column;align-items:center;gap:13px}
+.panel{display:none}
 .hint{font-size:11px;letter-spacing:.08em;color:#d5e0f0b5;text-shadow:0 1px 8px #000}
 .controls{display:flex;gap:9px;justify-content:center;width:100%}
 button{appearance:none;border:1px solid #d7e8ff38;background:linear-gradient(180deg,#ffffff19,#ffffff08);color:#f5f0e6;border-radius:999px;padding:12px 17px;font-size:12px;letter-spacing:.08em;backdrop-filter:blur(12px);box-shadow:0 5px 22px #0005;min-width:0;flex:1;max-width:132px}
@@ -30,15 +31,8 @@ footer{position:fixed;bottom:max(5px,env(safe-area-inset-bottom));left:0;right:0
 <body>
 <div id="stage"></div><div class="vignette"></div>
 <header><div class="kicker">A LITTLE WINTER MAGIC</div><h1>MERRY CHRISTMAS</h1><div class="sub">星光粒子聖誕樹</div></header>
-<div class="panel">
-  <div class="hint" id="hint">拖曳旋轉・雙指縮放・點擊散開</div>
-  <div class="controls">
-    <button class="primary" id="scatter">✧ 粒子散開</button>
-    <button id="gather">✦ 重新聚合</button>
-    <button id="replay">↻ 重播</button>
-  </div>
-</div>
-<footer>MADE OF STARS · TOUCH TO EXPLORE</footer>
+<div class="panel"><div class="hint" id="hint">粒子正在編織冬日奇蹟</div></div>
+<footer>AN AUTOMATIC CHRISTMAS LIGHT SHOW · MADE OF STARS</footer>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
@@ -48,7 +42,7 @@ scene.fog=new THREE.FogExp2(0x050817,0.025);
 const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,100);
 camera.position.set(0,2.3,14.7);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));
 renderer.setSize(innerWidth,innerHeight);
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 host.appendChild(renderer.domElement);
@@ -56,7 +50,7 @@ host.appendChild(renderer.domElement);
 const root=new THREE.Group();scene.add(root);
 const tree=new THREE.Group();root.add(tree);
 const isMobile=innerWidth<700;
-const COUNT=isMobile?5200:8500;
+const COUNT=isMobile?4200:7600;
 const positions=new Float32Array(COUNT*3),targets=new Float32Array(COUNT*3),colors=new Float32Array(COUNT*3);
 const scatter=new Float32Array(COUNT*3);
 const palette=[new THREE.Color('#36ff75'),new THREE.Color('#8bff9a'),new THREE.Color('#d5ffb2'),new THREE.Color('#ffcf72'),new THREE.Color('#fff0bd')];
@@ -89,6 +83,18 @@ const starGroup=new THREE.Group();starGroup.position.set(0,3.72,0);tree.add(star
 const starShape=new THREE.Shape();for(let i=0;i<10;i++){const a=Math.PI/2+i*Math.PI/5,r=i%2===0?.43:.19,x=Math.cos(a)*r,y=Math.sin(a)*r;i===0?starShape.moveTo(x,y):starShape.lineTo(x,y)}starShape.closePath();
 const star=new THREE.Mesh(new THREE.ShapeGeometry(starShape),new THREE.MeshBasicMaterial({color:0xffdf91,side:THREE.DoubleSide}));starGroup.add(star);
 starGroup.add(new THREE.PointLight(0xffd27a,3,5));
+
+const helixPoints=[];
+for(let i=0;i<=900;i++){
+ const u=i/900,y=-3.8+u*7.65,a=u*Math.PI*2*5.2,r=(1-u)*2.42+.12;
+ helixPoints.push(new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r));
+}
+const helixGeo=new THREE.BufferGeometry().setFromPoints(helixPoints);
+const helixMat=new THREE.LineBasicMaterial({color:0xffd27b,transparent:true,opacity:.62,blending:THREE.AdditiveBlending});
+const helix=new THREE.Line(helixGeo,helixMat);tree.add(helix);
+const halo=new THREE.Mesh(new THREE.TorusGeometry(.68,.018,8,96),new THREE.MeshBasicMaterial({color:0xffdf91,transparent:true,opacity:.7,blending:THREE.AdditiveBlending}));
+halo.position.y=3.72;halo.rotation.x=Math.PI/2;tree.add(halo);
+
 const ornamentColors=[0xff526d,0x58cfff,0xffd36d,0xe8a2ff];
 for(let i=0;i<34;i++){
  const y=rand(-3.2,2.9),t=(y+3.65)/7.1,r=(1-t)*2.2*rand(.62,.92),a=rand(0,Math.PI*2);
@@ -109,40 +115,56 @@ const SKY=2600,skyPos=new Float32Array(SKY*3),skyCol=new Float32Array(SKY*3);
 for(let i=0;i<SKY;i++){skyPos[i*3]=rand(-28,28);skyPos[i*3+1]=rand(-13,19);skyPos[i*3+2]=rand(-25,-4);const c=new THREE.Color().setHSL(rand(.53,.62),rand(.25,.65),rand(.62,.98));skyCol.set([c.r,c.g,c.b],i*3)}
 const skyGeo=new THREE.BufferGeometry();skyGeo.setAttribute('position',new THREE.BufferAttribute(skyPos,3));skyGeo.setAttribute('color',new THREE.BufferAttribute(skyCol,3));
 const sky=new THREE.Points(skyGeo,new THREE.PointsMaterial({size:.035,vertexColors:true,transparent:true,opacity:.9,depthWrite:false}));scene.add(sky);
-const SNOW=isMobile?500:850,snowPos=new Float32Array(SNOW*3),snowVel=[];
+const SNOW=isMobile?380:700,snowPos=new Float32Array(SNOW*3),snowVel=[];
 for(let i=0;i<SNOW;i++){snowPos[i*3]=rand(-12,12);snowPos[i*3+1]=rand(-8,11);snowPos[i*3+2]=rand(-4,8);snowVel.push(rand(.006,.022))}
 const snowGeo=new THREE.BufferGeometry();snowGeo.setAttribute('position',new THREE.BufferAttribute(snowPos,3));
 const snow=new THREE.Points(snowGeo,new THREE.PointsMaterial({color:0xddeaff,size:.045,transparent:true,opacity:.75,depthWrite:false}));scene.add(snow);
 
-let mode='gather',progress=1,rotation=0,rotating=false,lastX=0,lastY=0,pinch=0;
-function setMode(next){mode=next;document.querySelector('#hint').textContent=next==='scatter'?'粒子正在星空中散開':'拖曳旋轉・雙指縮放・點擊散開'}
-document.querySelector('#scatter').addEventListener('click',()=>setMode('scatter'));
-document.querySelector('#gather').addEventListener('click',()=>setMode('gather'));
-document.querySelector('#replay').addEventListener('click',()=>{setMode('scatter');setTimeout(()=>setMode('gather'),1100)});
-const pointers=new Map();
-renderer.domElement.addEventListener('pointerdown',e=>{pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});renderer.domElement.setPointerCapture(e.pointerId);rotating=true;lastX=e.clientX;lastY=e.clientY;if(pointers.size===2){const p=[...pointers.values()];pinch=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)}});
-renderer.domElement.addEventListener('pointermove',e=>{
- if(!pointers.has(e.pointerId))return;
- pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(pointers.size===1){rotation+=(e.clientX-lastX)*.008;root.rotation.y=rotation;root.rotation.x=Math.max(-.22,Math.min(.22,root.rotation.x+(e.clientY-lastY)*.002))}
- else if(pointers.size===2){const p=[...pointers.values()],d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);if(pinch)camera.position.z=Math.max(9,Math.min(20,camera.position.z+(pinch-d)*.025));pinch=d}
- lastX=e.clientX;lastY=e.clientY;
-});
-function endPointer(e){pointers.delete(e.pointerId);if(!pointers.size)rotating=false;pinch=0}
-renderer.domElement.addEventListener('pointerup',endPointer);renderer.domElement.addEventListener('pointercancel',endPointer);
+let progress=1;
 const clock=new THREE.Clock();
+function smooth(a,b,x){const q=Math.max(0,Math.min(1,(x-a)/(b-a)));return q*q*(3-2*q)}
 function animate(){
  requestAnimationFrame(animate);
- const t=clock.getElapsedTime();clock.getDelta();
- const goal=mode==='gather'?1:0;progress+=(goal-progress)*.045;
- for(let i=0;i<COUNT;i++){const k=i*3,s=1-progress;positions[k]+=(targets[k]*progress+scatter[k]*s-positions[k])*.075;positions[k+1]+=(targets[k+1]*progress+scatter[k+1]*s-positions[k+1])*.075;positions[k+2]+=(targets[k+2]*progress+scatter[k+2]*s-positions[k+2])*.075}
+ const t=clock.getElapsedTime();
+ const cycle=t%26;
+ // Every 26 seconds the tree blooms, bursts into stardust, then rebuilds itself.
+ if(cycle<8) progress=1;
+ else if(cycle<12) progress=1-smooth(8,12,cycle);
+ else if(cycle<17) progress=smooth(12,17,cycle);
+ else progress=1;
+ for(let i=0;i<COUNT;i++){
+  const k=i*3,spread=1-progress;
+  const shimmer=1+Math.sin(t*2.1+i*.017)*.012;
+  positions[k]+=(targets[k]*progress*shimmer+scatter[k]*spread-positions[k])*.065;
+  positions[k+1]+=(targets[k+1]*progress*shimmer+scatter[k+1]*spread-positions[k+1])*.065;
+  positions[k+2]+=(targets[k+2]*progress*shimmer+scatter[k+2]*spread-positions[k+2])*.065;
+ }
  geo.attributes.position.needsUpdate=true;
- if(!rotating)root.rotation.y=rotation+Math.sin(t*.16)*.08;
- tree.rotation.y=Math.sin(t*.25)*.025;starGroup.rotation.z=Math.sin(t*.9)*.12;star.scale.setScalar(1+Math.sin(t*2.2)*.06);material.opacity=.78+Math.sin(t*2.3)*.13;
- for(let i=0;i<SNOW;i++){let k=i*3;snowPos[k+1]-=snowVel[i];snowPos[k]+=Math.sin(t+i)*.0018;if(snowPos[k+1]<-9){snowPos[k+1]=11;snowPos[k]=rand(-12,12)}}
- snowGeo.attributes.position.needsUpdate=true;sky.rotation.y=Math.sin(t*.025)*.035;renderer.render(scene,camera);
+ root.rotation.y=t*.105;
+ root.rotation.x=Math.sin(t*.22)*.035;
+ tree.rotation.y=Math.sin(t*.34)*.055;
+ helix.rotation.y=-t*.42;
+ helixMat.opacity=.32+(.3*(.5+.5*Math.sin(t*2.6)));
+ halo.rotation.z=t*.7;
+ halo.scale.setScalar(1+Math.sin(t*2.5)*.12);
+ starGroup.rotation.z=Math.sin(t*1.2)*.16;
+ star.scale.setScalar(1+Math.sin(t*3.1)*.11);
+ star.material.color.setHSL(.11+Math.sin(t*1.8)*.025,.78,.68+Math.sin(t*3)*.12);
+ starGroup.children[1].intensity=2.2+Math.sin(t*3.2)*1.4;
+ material.opacity=.76+Math.sin(t*2.3)*.16;
+ key.intensity=14+Math.sin(t*1.7)*5;
+ camera.position.y=2.3+Math.sin(t*.32)*.16;
+ camera.position.x=Math.sin(t*.19)*.18;
+ camera.lookAt(0,0,0);
+ for(let i=0;i<SNOW;i++){
+  let k=i*3;snowPos[k+1]-=snowVel[i];snowPos[k]+=Math.sin(t+i)*.0018;
+  if(snowPos[k+1]<-9){snowPos[k+1]=11;snowPos[k]=rand(-12,12)}
+ }
+ snowGeo.attributes.position.needsUpdate=true;
+ sky.rotation.y=Math.sin(t*.025)*.035;
+ renderer.render(scene,camera);
 }
-animate();
+
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(innerWidth,innerHeight)});
 </script>
 </body>
