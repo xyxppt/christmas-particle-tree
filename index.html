@@ -10,19 +10,32 @@
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030817;color:#fff;font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif}
 #stage{position:fixed;inset:0}
 canvas{display:block;width:100%;height:100%}
-.vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 25%,#03081735 68%,#020510d9 120%)}
+.aurora{position:fixed;pointer-events:none;z-index:1;left:-25%;width:150%;height:34%;filter:blur(48px);opacity:0;mix-blend-mode:screen;transform:rotate(-8deg);animation:aurora-in 8s ease 1.5s forwards,aurora-drift 18s ease-in-out infinite alternate}
+.aurora-one{top:5%;background:linear-gradient(90deg,transparent 4%,#1a9d8a22 28%,#6b83d833 48%,#2cbd9b22 70%,transparent 96%)}
+.aurora-two{top:16%;height:22%;animation-delay:2.5s,2s;background:linear-gradient(90deg,transparent 10%,#4779c522 35%,#a1b5e51c 55%,#1b9c7a20 78%,transparent 96%)}
+@keyframes aurora-in{to{opacity:1}}
+@keyframes aurora-drift{from{transform:translateX(-3%) rotate(-8deg)}to{transform:translateX(3%) rotate(-3deg)}}
+.horizon-glow{position:fixed;z-index:1;pointer-events:none;left:8%;right:8%;bottom:7%;height:20%;background:radial-gradient(ellipse at center,#d99a4522 0%,#4d8b8c12 36%,transparent 72%);filter:blur(20px)}
+.frame-glow{position:fixed;z-index:3;inset:12px;pointer-events:none;border:1px solid #d9c38a12;border-radius:18px;box-shadow:inset 0 0 45px #8fb5dc08}
+.vignette{position:fixed;z-index:2;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 25%,#03081735 68%,#020510d9 120%)}
 header{position:fixed;top:max(22px,env(safe-area-inset-top));left:0;right:0;text-align:center;opacity:0;transform:translateY(-8px);transition:opacity 2.8s ease,transform 2.8s ease;pointer-events:none}
 header.visible{opacity:1;transform:translateY(0)}
 .kicker{font-size:9px;letter-spacing:.42em;color:#c9d9f1a8}
 h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(22px,5vw,34px);letter-spacing:.16em;margin:8px 0 0;color:#fff0d2;text-shadow:0 0 18px #ffd98a99,0 0 48px #9dffb955}
 .sub{font-size:11px;letter-spacing:.2em;color:#c8d7e9a8;margin-top:8px}
-#message{position:fixed;left:0;right:0;bottom:max(26px,env(safe-area-inset-bottom));text-align:center;font-size:10px;letter-spacing:.22em;color:#dbe7f4a0;opacity:1;transition:opacity 2s ease;pointer-events:none}
+#message{position:fixed;z-index:4;left:0;right:0;bottom:max(26px,env(safe-area-inset-bottom));text-align:center;font-size:10px;letter-spacing:.22em;color:#dbe7f4a0;opacity:1;transition:opacity 2s ease;pointer-events:none}
+#message:before,#message:after{content:"✧";display:inline-block;margin:0 14px;color:#e8c98a88;font-size:12px}
+header{z-index:4}
+@media(max-width:600px){.frame-glow{inset:7px;border-radius:13px}.aurora{filter:blur(34px);height:26%}.horizon-glow{bottom:9%;height:15%}}
 #message.hide{opacity:0}
 #fallback{display:none;position:fixed;inset:0;place-items:center;padding:30px;text-align:center;color:#f4dfb7;font-size:14px;line-height:1.8}
 </style>
 </head>
 <body>
-<div id="stage"></div><div class="vignette"></div>
+<div id="stage"></div>
+<div class="aurora aurora-one"></div><div class="aurora aurora-two"></div>
+<div class="horizon-glow"></div><div class="frame-glow"></div>
+<div class="vignette"></div>
 <header id="heading"><div class="kicker">A LITTLE WINTER MAGIC</div><h1>MERRY CHRISTMAS</h1><div class="sub">一棵聖誕樹，正在星光中誕生</div></header>
 <div id="message">星光正在聚集……</div>
 <div id="fallback">目前無法載入 3D 動畫，請確認網路連線後重新整理頁面。</div>
